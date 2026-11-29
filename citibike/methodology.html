@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Citi Bike: methodology &amp; data – AP · Data Portfolio</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f96ff5d9693e7e58114f4609dcd63dde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">AP · Data Portfolio</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-path-ridership" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">PATH Ridership</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-path-ridership">    
+        <li>
+    <a class="dropdown-item" href="../path/dashboard.html">
+ <span class="dropdown-text">Dashboard</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../path/slides.html">
+ <span class="dropdown-text">Presentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../path/methodology.html">
+ <span class="dropdown-text">Methodology &amp; data</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-citi-bike" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Citi Bike</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-citi-bike">    
+        <li>
+    <a class="dropdown-item" href="../citibike/dashboard.html">
+ <span class="dropdown-text">Dashboard</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../citibike/methodology.html">
+ <span class="dropdown-text">Methodology &amp; data</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/amp14c/violetta/tree/portfolio"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link active" data-scroll-target="#data-sources">Data sources</a></li>
+  <li><a href="#pipeline" id="toc-pipeline" class="nav-link" data-scroll-target="#pipeline">Pipeline</a></li>
+  <li><a href="#definitions" id="toc-definitions" class="nav-link" data-scroll-target="#definitions">Definitions</a></li>
+  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation">Validation</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Citi Bike: methodology &amp; data</h1>
+<p class="subtitle lead">Sources, pipeline, definitions and limitations</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../citibike/dashboard.html">← Back to the dashboard</a></p>
+<section id="data-sources" class="level2">
+<h2 class="anchored" data-anchor-id="data-sources">Data sources</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it gives</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://citibikenyc.com/system-data">Citi Bike System Data</a> (S3 bucket <code>tripdata</code>)</td>
+<td>One row per trip: start/end time, start/end station, coordinates, rider type, bike type</td>
+<td>All trip charts</td>
+</tr>
+<tr class="even">
+<td><a href="https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json">Citi Bike GBFS feed</a></td>
+<td>Live station list, capacity, bikes and docks available</td>
+<td>Live status map and borough snapshot</td>
+</tr>
+<tr class="odd">
+<td>NYC Open Data: <a href="https://data.cityofnewyork.us/d/gthc-hcne">Borough Boundaries</a> and <a href="https://data.cityofnewyork.us/d/9nt8-h7nd">2020 NTAs</a></td>
+<td>Polygons for boroughs and 262 neighbourhoods</td>
+<td>Tagging each station with its borough and neighbourhood; the neighbourhood map</td>
+</tr>
+<tr class="even">
+<td>NYC Comptroller, <a href="https://comptroller.nyc.gov/reports/riding-forward-overhauling-citi-bikes-contract-for-better-more-equitable-service/"><em>Riding Forward</em></a> (Nov 2023)</td>
+<td>Findings on rebalancing, outages and equity from June–July 2023</td>
+<td>Context callouts only (the report has no downloadable data)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
+<p>The raw trip files are about 35 GB zipped (334 million rows). A static website can’t hold that, so the pipeline turns it into small aggregate tables.</p>
+<ol type="1">
+<li><strong><code>scripts/citibike_01_build.py</code></strong> downloads one zip at a time. It opens nested zips (2019–2023 yearly files contain monthly zips) and reads each CSV with DuckDB. It then adds the trips to running aggregates and deletes the raw files. Re-running it skips finished files.</li>
+<li><strong>Two schemas are harmonised.</strong> Through 2019 the files use <code>starttime</code>, <code>usertype</code> (<em>Subscriber</em>/<em>Customer</em>), and so on. The 2020 files as currently published and everything after use <code>started_at</code>, <code>member_casual</code> and <code>rideable_type</code>. Late-2016 files use yet another spelling (<code>Start Time</code>), and 2014–2016 files use US-style dates (<code>9/1/2014 00:00:25</code>). All are mapped to one set of columns.</li>
+<li><strong>Aggregates written to <code>data/processed/citibike/</code></strong> (Parquet, a few MB in total): <code>daily</code> (rides by day × rider type × bike type), <code>hourly</code> (year × weekday × hour), <code>duration</code> (1-minute histogram), <code>stations</code> (starts/ends per station and year, incl.&nbsp;6–10 am and 4–8 pm), <code>routes</code> (top 250 start→end pairs per year).</li>
+<li><strong><code>scripts/citibike_02_context.py</code></strong> tags each station with its borough and neighbourhood (point-in-polygon on the NYC Open Data shapes), simplifies the neighbourhood shapes for the map, and saves a snapshot of the live GBFS feed.</li>
+<li><strong><code>citibikeviz.py</code></strong> builds every chart; <code>citibike/dashboard.qmd</code> lays them out.</li>
+</ol>
+<section id="how-the-year-filter-works-on-a-static-site" class="level3">
+<h3 class="anchored" data-anchor-id="how-the-year-filter-works-on-a-static-site">How the year filter works on a static site</h3>
+<p>GitHub Pages can’t run Python, so each year-dependent chart is built once per year (plus <em>All years</em>). The sidebar menu shows the matching version with a few lines of JavaScript (<code>styles/citibike-year-filter.html</code>). Nothing is recalculated in the browser.</p>
+</section>
+</section>
+<section id="definitions" class="level2">
+<h2 class="anchored" data-anchor-id="definitions">Definitions</h2>
+<ul>
+<li><strong>Ride:</strong> one trip record. Trips <strong>under 60 seconds</strong> (false starts, re-docks) and <strong>over 24 hours</strong> (lost/stolen bikes, data errors) are excluded, as are rows with an unreadable time or rider type. 0.06% of rows were removed.</li>
+<li><strong>Member vs casual:</strong> <em>Member</em> = annual member (<em>Subscriber</em> before 2021). <em>Casual</em> = single ride or day pass (<em>Customer</em> before 2021).</li>
+<li><strong>E-bike share:</strong> from <code>rideable_type</code>, which only exists from 2020. Before that every ride is counted as classic, so e-bike use in 2018–2019 is undercounted.</li>
+<li><strong>Median ride length:</strong> taken from 1-minute bins, so it’s accurate to about ±0.5 min.</li>
+<li><strong>Station:</strong> identified by <strong>name</strong>, because station IDs changed format in 2021. Coordinates are the average reported position of trips at that station. A station is <em>active</em> in a year if it had at least 50 trip starts.</li>
+<li><strong>Net flow:</strong> trip ends minus trip starts at a station in a time window. Positive means bikes accumulate there.</li>
+<li><strong>Year</strong> is the calendar year in which the trip started.</li>
+</ul>
+</section>
+<section id="validation" class="level2">
+<h2 class="anchored" data-anchor-id="validation">Validation</h2>
+<p>Rows read and kept per source file:</p>
+<div id="76044902" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="2">
+<style type="text/css">
+</style>
+
+<table id="T_77fcd" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th id="T_77fcd_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Source file</th>
+<th id="T_77fcd_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">CSV files</th>
+<th id="T_77fcd_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Rows read</th>
+<th id="T_77fcd_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Rows kept</th>
+<th id="T_77fcd_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">% removed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td id="T_77fcd_row0_col0" class="data row0 col0">2013-citibike-tripdata.zip</td>
+<td id="T_77fcd_row0_col1" class="data row0 col1">7</td>
+<td id="T_77fcd_row0_col2" class="data row0 col2">5,614,888.0</td>
+<td id="T_77fcd_row0_col3" class="data row0 col3">5,614,255.0</td>
+<td id="T_77fcd_row0_col4" class="data row0 col4">0.01%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row1_col0" class="data row1 col0">2014-citibike-tripdata.zip</td>
+<td id="T_77fcd_row1_col1" class="data row1 col1">12</td>
+<td id="T_77fcd_row1_col2" class="data row1 col2">8,081,216.0</td>
+<td id="T_77fcd_row1_col3" class="data row1 col3">8,080,663.0</td>
+<td id="T_77fcd_row1_col4" class="data row1 col4">0.01%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row2_col0" class="data row2 col0">2015-citibike-tripdata.zip</td>
+<td id="T_77fcd_row2_col1" class="data row2 col1">16</td>
+<td id="T_77fcd_row2_col2" class="data row2 col2">9,937,969.0</td>
+<td id="T_77fcd_row2_col3" class="data row2 col3">9,935,311.0</td>
+<td id="T_77fcd_row2_col4" class="data row2 col4">0.03%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row3_col0" class="data row3 col0">2016-citibike-tripdata.zip</td>
+<td id="T_77fcd_row3_col1" class="data row3 col1">20</td>
+<td id="T_77fcd_row3_col2" class="data row3 col2">13,845,655.0</td>
+<td id="T_77fcd_row3_col3" class="data row3 col3">13,806,138.0</td>
+<td id="T_77fcd_row3_col4" class="data row3 col4">0.29%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row4_col0" class="data row4 col0">2017-citibike-tripdata.zip</td>
+<td id="T_77fcd_row4_col1" class="data row4 col1">20</td>
+<td id="T_77fcd_row4_col2" class="data row4 col2">16,364,657.0</td>
+<td id="T_77fcd_row4_col3" class="data row4 col3">16,344,399.0</td>
+<td id="T_77fcd_row4_col4" class="data row4 col4">0.12%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row5_col0" class="data row5 col0">2018-citibike-tripdata.zip</td>
+<td id="T_77fcd_row5_col1" class="data row5 col1">12</td>
+<td id="T_77fcd_row5_col2" class="data row5 col2">17,548,339.0</td>
+<td id="T_77fcd_row5_col3" class="data row5 col3">17,543,814.0</td>
+<td id="T_77fcd_row5_col4" class="data row5 col4">0.03%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row6_col0" class="data row6 col0">2019-citibike-tripdata.zip</td>
+<td id="T_77fcd_row6_col1" class="data row6 col1">26</td>
+<td id="T_77fcd_row6_col2" class="data row6 col2">20,551,697.0</td>
+<td id="T_77fcd_row6_col3" class="data row6 col3">20,545,577.0</td>
+<td id="T_77fcd_row6_col4" class="data row6 col4">0.03%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row7_col0" class="data row7 col0">2020-citibike-tripdata.zip</td>
+<td id="T_77fcd_row7_col1" class="data row7 col1">27</td>
+<td id="T_77fcd_row7_col2" class="data row7 col2">19,562,314.0</td>
+<td id="T_77fcd_row7_col3" class="data row7 col3">19,547,008.0</td>
+<td id="T_77fcd_row7_col4" class="data row7 col4">0.08%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row8_col0" class="data row8 col0">2021-citibike-tripdata.zip</td>
+<td id="T_77fcd_row8_col1" class="data row8 col1">36</td>
+<td id="T_77fcd_row8_col2" class="data row8 col2">27,130,122.0</td>
+<td id="T_77fcd_row8_col3" class="data row8 col3">27,104,358.0</td>
+<td id="T_77fcd_row8_col4" class="data row8 col4">0.09%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row9_col0" class="data row9 col0">2022-citibike-tripdata.zip</td>
+<td id="T_77fcd_row9_col1" class="data row9 col1">36</td>
+<td id="T_77fcd_row9_col2" class="data row9 col2">29,838,806.0</td>
+<td id="T_77fcd_row9_col3" class="data row9 col3">29,798,442.0</td>
+<td id="T_77fcd_row9_col4" class="data row9 col4">0.14%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row10_col0" class="data row10 col0">2023-citibike-tripdata.zip</td>
+<td id="T_77fcd_row10_col1" class="data row10 col1">40</td>
+<td id="T_77fcd_row10_col2" class="data row10 col2">35,106,986.0</td>
+<td id="T_77fcd_row10_col3" class="data row10 col3">35,079,951.0</td>
+<td id="T_77fcd_row10_col4" class="data row10 col4">0.08%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row11_col0" class="data row11 col0">202401-citibike-tripdata.zip</td>
+<td id="T_77fcd_row11_col1" class="data row11 col1">2</td>
+<td id="T_77fcd_row11_col2" class="data row11 col2">1,888,085.0</td>
+<td id="T_77fcd_row11_col3" class="data row11 col3">1,887,478.0</td>
+<td id="T_77fcd_row11_col4" class="data row11 col4">0.03%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row12_col0" class="data row12 col0">202402-citibike-tripdata.zip</td>
+<td id="T_77fcd_row12_col1" class="data row12 col1">3</td>
+<td id="T_77fcd_row12_col2" class="data row12 col2">2,121,501.0</td>
+<td id="T_77fcd_row12_col3" class="data row12 col3">2,120,840.0</td>
+<td id="T_77fcd_row12_col4" class="data row12 col4">0.03%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row13_col0" class="data row13 col0">202403-citibike-tripdata.zip</td>
+<td id="T_77fcd_row13_col1" class="data row13 col1">3</td>
+<td id="T_77fcd_row13_col2" class="data row13 col2">2,663,295.0</td>
+<td id="T_77fcd_row13_col3" class="data row13 col3">2,662,440.0</td>
+<td id="T_77fcd_row13_col4" class="data row13 col4">0.03%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row14_col0" class="data row14 col0">202404-citibike-tripdata.zip</td>
+<td id="T_77fcd_row14_col1" class="data row14 col1">4</td>
+<td id="T_77fcd_row14_col2" class="data row14 col2">3,217,063.0</td>
+<td id="T_77fcd_row14_col3" class="data row14 col3">3,216,143.0</td>
+<td id="T_77fcd_row14_col4" class="data row14 col4">0.03%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row15_col0" class="data row15 col0">202405-citibike-tripdata.zip</td>
+<td id="T_77fcd_row15_col1" class="data row15 col1">5</td>
+<td id="T_77fcd_row15_col2" class="data row15 col2">4,133,961.0</td>
+<td id="T_77fcd_row15_col3" class="data row15 col3">4,132,843.0</td>
+<td id="T_77fcd_row15_col4" class="data row15 col4">0.03%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row16_col0" class="data row16 col0">202406-citibike-tripdata.zip</td>
+<td id="T_77fcd_row16_col1" class="data row16 col1">5</td>
+<td id="T_77fcd_row16_col2" class="data row16 col2">4,783,576.0</td>
+<td id="T_77fcd_row16_col3" class="data row16 col3">4,782,160.0</td>
+<td id="T_77fcd_row16_col4" class="data row16 col4">0.03%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row17_col0" class="data row17 col0">202407-citibike-tripdata.zip</td>
+<td id="T_77fcd_row17_col1" class="data row17 col1">5</td>
+<td id="T_77fcd_row17_col2" class="data row17 col2">4,722,896.0</td>
+<td id="T_77fcd_row17_col3" class="data row17 col3">4,721,591.0</td>
+<td id="T_77fcd_row17_col4" class="data row17 col4">0.03%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row18_col0" class="data row18 col0">202408-citibike-tripdata.zip</td>
+<td id="T_77fcd_row18_col1" class="data row18 col1">5</td>
+<td id="T_77fcd_row18_col2" class="data row18 col2">4,603,575.0</td>
+<td id="T_77fcd_row18_col3" class="data row18 col3">4,602,375.0</td>
+<td id="T_77fcd_row18_col4" class="data row18 col4">0.03%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row19_col0" class="data row19 col0">202409-citibike-tripdata.zip</td>
+<td id="T_77fcd_row19_col1" class="data row19 col1">5</td>
+<td id="T_77fcd_row19_col2" class="data row19 col2">4,997,898.0</td>
+<td id="T_77fcd_row19_col3" class="data row19 col3">4,996,775.0</td>
+<td id="T_77fcd_row19_col4" class="data row19 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row20_col0" class="data row20 col0">202410-citibike-tripdata.zip</td>
+<td id="T_77fcd_row20_col1" class="data row20 col1">6</td>
+<td id="T_77fcd_row20_col2" class="data row20 col2">5,150,054.0</td>
+<td id="T_77fcd_row20_col3" class="data row20 col3">5,149,199.0</td>
+<td id="T_77fcd_row20_col4" class="data row20 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row21_col0" class="data row21 col0">202411-citibike-tripdata.zip</td>
+<td id="T_77fcd_row21_col1" class="data row21 col1">4</td>
+<td id="T_77fcd_row21_col2" class="data row21 col2">3,710,134.0</td>
+<td id="T_77fcd_row21_col3" class="data row21 col3">3,709,232.0</td>
+<td id="T_77fcd_row21_col4" class="data row21 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row22_col0" class="data row22 col0">202412-citibike-tripdata.zip</td>
+<td id="T_77fcd_row22_col1" class="data row22 col1">3</td>
+<td id="T_77fcd_row22_col2" class="data row22 col2">2,311,171.0</td>
+<td id="T_77fcd_row22_col3" class="data row22 col3">2,310,767.0</td>
+<td id="T_77fcd_row22_col4" class="data row22 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row23_col0" class="data row23 col0">202501-citibike-tripdata.zip</td>
+<td id="T_77fcd_row23_col1" class="data row23 col1">3</td>
+<td id="T_77fcd_row23_col2" class="data row23 col2">2,124,475.0</td>
+<td id="T_77fcd_row23_col3" class="data row23 col3">2,124,187.0</td>
+<td id="T_77fcd_row23_col4" class="data row23 col4">0.01%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row24_col0" class="data row24 col0">202502-citibike-tripdata.zip</td>
+<td id="T_77fcd_row24_col1" class="data row24 col1">3</td>
+<td id="T_77fcd_row24_col2" class="data row24 col2">2,031,257.0</td>
+<td id="T_77fcd_row24_col3" class="data row24 col3">2,030,942.0</td>
+<td id="T_77fcd_row24_col4" class="data row24 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row25_col0" class="data row25 col0">202503-citibike-tripdata.zip</td>
+<td id="T_77fcd_row25_col1" class="data row25 col1">4</td>
+<td id="T_77fcd_row25_col2" class="data row25 col2">3,168,271.0</td>
+<td id="T_77fcd_row25_col3" class="data row25 col3">3,167,722.0</td>
+<td id="T_77fcd_row25_col4" class="data row25 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row26_col0" class="data row26 col0">202504-citibike-tripdata.zip</td>
+<td id="T_77fcd_row26_col1" class="data row26 col1">4</td>
+<td id="T_77fcd_row26_col2" class="data row26 col2">3,724,596.0</td>
+<td id="T_77fcd_row26_col3" class="data row26 col3">3,723,968.0</td>
+<td id="T_77fcd_row26_col4" class="data row26 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row27_col0" class="data row27 col0">202505-citibike-tripdata.zip</td>
+<td id="T_77fcd_row27_col1" class="data row27 col1">5</td>
+<td id="T_77fcd_row27_col2" class="data row27 col2">4,325,553.0</td>
+<td id="T_77fcd_row27_col3" class="data row27 col3">4,324,604.0</td>
+<td id="T_77fcd_row27_col4" class="data row27 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row28_col0" class="data row28 col0">202506-citibike-tripdata.zip</td>
+<td id="T_77fcd_row28_col1" class="data row28 col1">5</td>
+<td id="T_77fcd_row28_col2" class="data row28 col2">4,759,345.0</td>
+<td id="T_77fcd_row28_col3" class="data row28 col3">4,758,253.0</td>
+<td id="T_77fcd_row28_col4" class="data row28 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row29_col0" class="data row29 col0">202507-citibike-tripdata.zip</td>
+<td id="T_77fcd_row29_col1" class="data row29 col1">5</td>
+<td id="T_77fcd_row29_col2" class="data row29 col2">4,988,053.0</td>
+<td id="T_77fcd_row29_col3" class="data row29 col3">4,986,727.0</td>
+<td id="T_77fcd_row29_col4" class="data row29 col4">0.03%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row30_col0" class="data row30 col0">202508-citibike-tripdata.zip</td>
+<td id="T_77fcd_row30_col1" class="data row30 col1">6</td>
+<td id="T_77fcd_row30_col2" class="data row30 col2">5,121,533.0</td>
+<td id="T_77fcd_row30_col3" class="data row30 col3">5,120,519.0</td>
+<td id="T_77fcd_row30_col4" class="data row30 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row31_col0" class="data row31 col0">202509-citibike-tripdata.zip</td>
+<td id="T_77fcd_row31_col1" class="data row31 col1">6</td>
+<td id="T_77fcd_row31_col2" class="data row31 col2">5,287,447.0</td>
+<td id="T_77fcd_row31_col3" class="data row31 col3">5,286,478.0</td>
+<td id="T_77fcd_row31_col4" class="data row31 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row32_col0" class="data row32 col0">202510-citibike-tripdata.zip</td>
+<td id="T_77fcd_row32_col1" class="data row32 col1">5</td>
+<td id="T_77fcd_row32_col2" class="data row32 col2">4,731,900.0</td>
+<td id="T_77fcd_row32_col3" class="data row32 col3">4,731,161.0</td>
+<td id="T_77fcd_row32_col4" class="data row32 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row33_col0" class="data row33 col0">202511-citibike-tripdata.zip</td>
+<td id="T_77fcd_row33_col1" class="data row33 col1">4</td>
+<td id="T_77fcd_row33_col2" class="data row33 col2">3,417,052.0</td>
+<td id="T_77fcd_row33_col3" class="data row33 col3">3,415,820.0</td>
+<td id="T_77fcd_row33_col4" class="data row33 col4">0.04%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row34_col0" class="data row34 col0">202512-citibike-tripdata.zip</td>
+<td id="T_77fcd_row34_col1" class="data row34 col1">3</td>
+<td id="T_77fcd_row34_col2" class="data row34 col2">2,091,620.0</td>
+<td id="T_77fcd_row34_col3" class="data row34 col3">2,091,166.0</td>
+<td id="T_77fcd_row34_col4" class="data row34 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row35_col0" class="data row35 col0">202601-citibike-tripdata.zip</td>
+<td id="T_77fcd_row35_col1" class="data row35 col1">2</td>
+<td id="T_77fcd_row35_col2" class="data row35 col2">1,816,391.0</td>
+<td id="T_77fcd_row35_col3" class="data row35 col3">1,815,730.0</td>
+<td id="T_77fcd_row35_col4" class="data row35 col4">0.04%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row36_col0" class="data row36 col0">202602-citibike-tripdata.zip</td>
+<td id="T_77fcd_row36_col1" class="data row36 col1">2</td>
+<td id="T_77fcd_row36_col2" class="data row36 col2">1,219,444.0</td>
+<td id="T_77fcd_row36_col3" class="data row36 col3">1,218,837.0</td>
+<td id="T_77fcd_row36_col4" class="data row36 col4">0.05%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row37_col0" class="data row37 col0">202603-citibike-tripdata.zip</td>
+<td id="T_77fcd_row37_col1" class="data row37 col1">3</td>
+<td id="T_77fcd_row37_col2" class="data row37 col2">2,945,753.0</td>
+<td id="T_77fcd_row37_col3" class="data row37 col3">2,945,062.0</td>
+<td id="T_77fcd_row37_col4" class="data row37 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row38_col0" class="data row38 col0">202604-citibike-tripdata.zip</td>
+<td id="T_77fcd_row38_col1" class="data row38 col1">4</td>
+<td id="T_77fcd_row38_col2" class="data row38 col2">3,860,371.0</td>
+<td id="T_77fcd_row38_col3" class="data row38 col3">3,859,605.0</td>
+<td id="T_77fcd_row38_col4" class="data row38 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row39_col0" class="data row39 col0">202605-citibike-tripdata.zip</td>
+<td id="T_77fcd_row39_col1" class="data row39 col1">5</td>
+<td id="T_77fcd_row39_col2" class="data row39 col2">4,694,878.0</td>
+<td id="T_77fcd_row39_col3" class="data row39 col3">4,693,972.0</td>
+<td id="T_77fcd_row39_col4" class="data row39 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row40_col0" class="data row40 col0">202606-citibike-tripdata.zip</td>
+<td id="T_77fcd_row40_col1" class="data row40 col1">6</td>
+<td id="T_77fcd_row40_col2" class="data row40 col2">5,384,468.0</td>
+<td id="T_77fcd_row40_col3" class="data row40 col3">5,383,239.0</td>
+<td id="T_77fcd_row40_col4" class="data row40 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row41_col0" class="data row41 col0">202607-citibike-tripdata.zip</td>
+<td id="T_77fcd_row41_col1" class="data row41 col1">5</td>
+<td id="T_77fcd_row41_col2" class="data row41 col2">4,993,137.0</td>
+<td id="T_77fcd_row41_col3" class="data row41 col3">4,992,008.0</td>
+<td id="T_77fcd_row41_col4" class="data row41 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row42_col0" class="data row42 col0">202608-citibike-tripdata.zip</td>
+<td id="T_77fcd_row42_col1" class="data row42 col1">6</td>
+<td id="T_77fcd_row42_col2" class="data row42 col2">5,246,236.0</td>
+<td id="T_77fcd_row42_col3" class="data row42 col3">5,244,973.0</td>
+<td id="T_77fcd_row42_col4" class="data row42 col4">0.02%</td>
+</tr>
+<tr class="even">
+<td id="T_77fcd_row43_col0" class="data row43 col0">202609-citibike-tripdata.zip</td>
+<td id="T_77fcd_row43_col1" class="data row43 col1">5</td>
+<td id="T_77fcd_row43_col2" class="data row43 col2">4,982,855.0</td>
+<td id="T_77fcd_row43_col3" class="data row43 col3">4,981,785.0</td>
+<td id="T_77fcd_row43_col4" class="data row43 col4">0.02%</td>
+</tr>
+<tr class="odd">
+<td id="T_77fcd_row44_col0" class="data row44 col0">202610-citibike-tripdata.zip</td>
+<td id="T_77fcd_row44_col1" class="data row44 col1">4</td>
+<td id="T_77fcd_row44_col2" class="data row44 col2">5,088,365.0</td>
+<td id="T_77fcd_row44_col3" class="data row44 col3">5,087,442.0</td>
+<td id="T_77fcd_row44_col4" class="data row44 col4">0.02%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The yearly totals can be checked against the ridership figures in Citi Bike’s <a href="https://citibikenyc.com/system-data/operating-reports">monthly operating reports</a>.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li><strong>Station names change.</strong> A station renamed mid-history is counted as two stations, so long-term station comparisons are approximate.</li>
+<li><strong>Blank stations:</strong> some recent trips (mostly e-bikes) have no start or end station name. They count in ride totals but not in the station maps or routes.</li>
+<li><strong>The live snapshot is one moment.</strong> The GBFS map and borough chart show the system when the site was built. They are not a reliability measure. The Comptroller’s figures come from two months of 15-minute samples.</li>
+<li><strong>No demographics.</strong> Rider age and gender were removed from the files in 2021, and this dashboard doesn’t use them.</li>
+<li><strong>Jersey City / Hoboken</strong> files (<code>JC-…</code>) are excluded. Some NYC trips that end in New Jersey still appear and are labelled <em>New Jersey</em>.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/amp14c\.github\.io\/violetta");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

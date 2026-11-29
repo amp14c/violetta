@@ -114,6 +114,21 @@ ul.task-list li input[type="checkbox"] {
   </li>  
     </ul>
   </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-citi-bike" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Citi Bike</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-citi-bike">    
+        <li>
+    <a class="dropdown-item" href="./citibike/dashboard.html">
+ <span class="dropdown-text">Dashboard</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./citibike/methodology.html">
+ <span class="dropdown-text">Methodology &amp; data</span></a>
+  </li>  
+    </ul>
+  </li>
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -165,6 +180,12 @@ and how to reach you (LinkedIn / email / GitHub). -->
 <p>The Port Authority publishes PATH ridership only as PDF reports, with no API or CSV. I built a pipeline that extracts 15 years of monthly and hourly data from 27 reports (over 2,000 pages). It validates the results against the reports’ own subtotals and two government datasets. The analysis covers how ridership collapsed in 2020, how it has recovered, and how the daily commute changed.</p>
 <p><a href="./path/dashboard.html" class="btn btn-primary">Open dashboard</a> <a href="./path/slides.html" class="btn btn-outline-primary">View presentation</a> <a href="./path/methodology.html" class="btn btn-outline-secondary">Methodology &amp; data</a></p>
 <p><strong>Skills:</strong> PDF data extraction · data validation · pandas · Plotly · Quarto · GitHub Pages</p>
+</section>
+<section id="citi-bike-trips-20132026" class="level3 project-card">
+<h3 class="anchored" data-anchor-id="citi-bike-trips-20132026">Citi Bike trips, 2013–2026</h3>
+<p>Every NYC Citi Bike trip since the system launched, about 334 million trips of public data. I built a streaming DuckDB pipeline that reduces it to a few megabytes. The dashboard has a year filter and maps of where trips start and end, the morning and evening flows of bikes, the busiest routes, and neighbourhood coverage. That last view is joined to NYC Open Data boundaries and Citi Bike’s live station feed, with context from the NYC Comptroller’s 2023 service review.</p>
+<p><a href="./citibike/dashboard.html" class="btn btn-primary">Open dashboard</a> <a href="./citibike/methodology.html" class="btn btn-outline-secondary">Methodology &amp; data</a></p>
+<p><strong>Skills:</strong> DuckDB · large-data aggregation · geospatial joins · Plotly maps · Quarto · GitHub Pages</p>
 </section>
 </section>
 <section id="about-this-site" class="level2">

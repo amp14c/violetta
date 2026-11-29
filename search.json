@@ -1,5 +1,47 @@
 [
   {
+    "objectID": "citibike/methodology.html",
+    "href": "citibike/methodology.html",
+    "title": "Citi Bike: methodology & data",
+    "section": "",
+    "text": "← Back to the dashboard"
+  },
+  {
+    "objectID": "citibike/methodology.html#data-sources",
+    "href": "citibike/methodology.html#data-sources",
+    "title": "Citi Bike: methodology & data",
+    "section": "Data sources",
+    "text": "Data sources\n\n\n\nSource\nWhat it gives\nUsed for\n\n\n\n\nCiti Bike System Data (S3 bucket tripdata)\nOne row per trip: start/end time, start/end station, coordinates, rider type, bike type\nAll trip charts\n\n\nCiti Bike GBFS feed\nLive station list, capacity, bikes and docks available\nLive status map and borough snapshot\n\n\nNYC Open Data: Borough Boundaries and 2020 NTAs\nPolygons for boroughs and 262 neighbourhoods\nTagging each station with its borough and neighbourhood; the neighbourhood map\n\n\nNYC Comptroller, Riding Forward (Nov 2023)\nFindings on rebalancing, outages and equity from June–July 2023\nContext callouts only (the report has no downloadable data)"
+  },
+  {
+    "objectID": "citibike/methodology.html#pipeline",
+    "href": "citibike/methodology.html#pipeline",
+    "title": "Citi Bike: methodology & data",
+    "section": "Pipeline",
+    "text": "Pipeline\nThe raw trip files are about 35 GB zipped (334 million rows). A static website can’t hold that, so the pipeline turns it into small aggregate tables.\n\nscripts/citibike_01_build.py downloads one zip at a time. It opens nested zips (2019–2023 yearly files contain monthly zips) and reads each CSV with DuckDB. It then adds the trips to running aggregates and deletes the raw files. Re-running it skips finished files.\nTwo schemas are harmonised. Through 2019 the files use starttime, usertype (Subscriber/Customer), and so on. The 2020 files as currently published and everything after use started_at, member_casual and rideable_type. Late-2016 files use yet another spelling (Start Time), and 2014–2016 files use US-style dates (9/1/2014 00:00:25). All are mapped to one set of columns.\nAggregates written to data/processed/citibike/ (Parquet, a few MB in total): daily (rides by day × rider type × bike type), hourly (year × weekday × hour), duration (1-minute histogram), stations (starts/ends per station and year, incl. 6–10 am and 4–8 pm), routes (top 250 start→end pairs per year).\nscripts/citibike_02_context.py tags each station with its borough and neighbourhood (point-in-polygon on the NYC Open Data shapes), simplifies the neighbourhood shapes for the map, and saves a snapshot of the live GBFS feed.\ncitibikeviz.py builds every chart; citibike/dashboard.qmd lays them out.\n\n\nHow the year filter works on a static site\nGitHub Pages can’t run Python, so each year-dependent chart is built once per year (plus All years). The sidebar menu shows the matching version with a few lines of JavaScript (styles/citibike-year-filter.html). Nothing is recalculated in the browser."
+  },
+  {
+    "objectID": "citibike/methodology.html#definitions",
+    "href": "citibike/methodology.html#definitions",
+    "title": "Citi Bike: methodology & data",
+    "section": "Definitions",
+    "text": "Definitions\n\nRide: one trip record. Trips under 60 seconds (false starts, re-docks) and over 24 hours (lost/stolen bikes, data errors) are excluded, as are rows with an unreadable time or rider type. 0.06% of rows were removed.\nMember vs casual: Member = annual member (Subscriber before 2021). Casual = single ride or day pass (Customer before 2021).\nE-bike share: from rideable_type, which only exists from 2020. Before that every ride is counted as classic, so e-bike use in 2018–2019 is undercounted.\nMedian ride length: taken from 1-minute bins, so it’s accurate to about ±0.5 min.\nStation: identified by name, because station IDs changed format in 2021. Coordinates are the average reported position of trips at that station. A station is active in a year if it had at least 50 trip starts.\nNet flow: trip ends minus trip starts at a station in a time window. Positive means bikes accumulate there.\nYear is the calendar year in which the trip started."
+  },
+  {
+    "objectID": "citibike/methodology.html#validation",
+    "href": "citibike/methodology.html#validation",
+    "title": "Citi Bike: methodology & data",
+    "section": "Validation",
+    "text": "Validation\nRows read and kept per source file:\n\n\n\n\n\n\n\nSource file\nCSV files\nRows read\nRows kept\n% removed\n\n\n\n\n2013-citibike-tripdata.zip\n7\n5,614,888.0\n5,614,255.0\n0.01%\n\n\n2014-citibike-tripdata.zip\n12\n8,081,216.0\n8,080,663.0\n0.01%\n\n\n2015-citibike-tripdata.zip\n16\n9,937,969.0\n9,935,311.0\n0.03%\n\n\n2016-citibike-tripdata.zip\n20\n13,845,655.0\n13,806,138.0\n0.29%\n\n\n2017-citibike-tripdata.zip\n20\n16,364,657.0\n16,344,399.0\n0.12%\n\n\n2018-citibike-tripdata.zip\n12\n17,548,339.0\n17,543,814.0\n0.03%\n\n\n2019-citibike-tripdata.zip\n26\n20,551,697.0\n20,545,577.0\n0.03%\n\n\n2020-citibike-tripdata.zip\n27\n19,562,314.0\n19,547,008.0\n0.08%\n\n\n2021-citibike-tripdata.zip\n36\n27,130,122.0\n27,104,358.0\n0.09%\n\n\n2022-citibike-tripdata.zip\n36\n29,838,806.0\n29,798,442.0\n0.14%\n\n\n2023-citibike-tripdata.zip\n40\n35,106,986.0\n35,079,951.0\n0.08%\n\n\n202401-citibike-tripdata.zip\n2\n1,888,085.0\n1,887,478.0\n0.03%\n\n\n202402-citibike-tripdata.zip\n3\n2,121,501.0\n2,120,840.0\n0.03%\n\n\n202403-citibike-tripdata.zip\n3\n2,663,295.0\n2,662,440.0\n0.03%\n\n\n202404-citibike-tripdata.zip\n4\n3,217,063.0\n3,216,143.0\n0.03%\n\n\n202405-citibike-tripdata.zip\n5\n4,133,961.0\n4,132,843.0\n0.03%\n\n\n202406-citibike-tripdata.zip\n5\n4,783,576.0\n4,782,160.0\n0.03%\n\n\n202407-citibike-tripdata.zip\n5\n4,722,896.0\n4,721,591.0\n0.03%\n\n\n202408-citibike-tripdata.zip\n5\n4,603,575.0\n4,602,375.0\n0.03%\n\n\n202409-citibike-tripdata.zip\n5\n4,997,898.0\n4,996,775.0\n0.02%\n\n\n202410-citibike-tripdata.zip\n6\n5,150,054.0\n5,149,199.0\n0.02%\n\n\n202411-citibike-tripdata.zip\n4\n3,710,134.0\n3,709,232.0\n0.02%\n\n\n202412-citibike-tripdata.zip\n3\n2,311,171.0\n2,310,767.0\n0.02%\n\n\n202501-citibike-tripdata.zip\n3\n2,124,475.0\n2,124,187.0\n0.01%\n\n\n202502-citibike-tripdata.zip\n3\n2,031,257.0\n2,030,942.0\n0.02%\n\n\n202503-citibike-tripdata.zip\n4\n3,168,271.0\n3,167,722.0\n0.02%\n\n\n202504-citibike-tripdata.zip\n4\n3,724,596.0\n3,723,968.0\n0.02%\n\n\n202505-citibike-tripdata.zip\n5\n4,325,553.0\n4,324,604.0\n0.02%\n\n\n202506-citibike-tripdata.zip\n5\n4,759,345.0\n4,758,253.0\n0.02%\n\n\n202507-citibike-tripdata.zip\n5\n4,988,053.0\n4,986,727.0\n0.03%\n\n\n202508-citibike-tripdata.zip\n6\n5,121,533.0\n5,120,519.0\n0.02%\n\n\n202509-citibike-tripdata.zip\n6\n5,287,447.0\n5,286,478.0\n0.02%\n\n\n202510-citibike-tripdata.zip\n5\n4,731,900.0\n4,731,161.0\n0.02%\n\n\n202511-citibike-tripdata.zip\n4\n3,417,052.0\n3,415,820.0\n0.04%\n\n\n202512-citibike-tripdata.zip\n3\n2,091,620.0\n2,091,166.0\n0.02%\n\n\n202601-citibike-tripdata.zip\n2\n1,816,391.0\n1,815,730.0\n0.04%\n\n\n202602-citibike-tripdata.zip\n2\n1,219,444.0\n1,218,837.0\n0.05%\n\n\n202603-citibike-tripdata.zip\n3\n2,945,753.0\n2,945,062.0\n0.02%\n\n\n202604-citibike-tripdata.zip\n4\n3,860,371.0\n3,859,605.0\n0.02%\n\n\n202605-citibike-tripdata.zip\n5\n4,694,878.0\n4,693,972.0\n0.02%\n\n\n202606-citibike-tripdata.zip\n6\n5,384,468.0\n5,383,239.0\n0.02%\n\n\n202607-citibike-tripdata.zip\n5\n4,993,137.0\n4,992,008.0\n0.02%\n\n\n202608-citibike-tripdata.zip\n6\n5,246,236.0\n5,244,973.0\n0.02%\n\n\n202609-citibike-tripdata.zip\n5\n4,982,855.0\n4,981,785.0\n0.02%\n\n\n202610-citibike-tripdata.zip\n4\n5,088,365.0\n5,087,442.0\n0.02%\n\n\n\n\n\nThe yearly totals can be checked against the ridership figures in Citi Bike’s monthly operating reports."
+  },
+  {
+    "objectID": "citibike/methodology.html#limitations",
+    "href": "citibike/methodology.html#limitations",
+    "title": "Citi Bike: methodology & data",
+    "section": "Limitations",
+    "text": "Limitations\n\nStation names change. A station renamed mid-history is counted as two stations, so long-term station comparisons are approximate.\nBlank stations: some recent trips (mostly e-bikes) have no start or end station name. They count in ride totals but not in the station maps or routes.\nThe live snapshot is one moment. The GBFS map and borough chart show the system when the site was built. They are not a reliability measure. The Comptroller’s figures come from two months of 15-minute samples.\nNo demographics. Rider age and gender were removed from the files in 2021, and this dashboard doesn’t use them.\nJersey City / Hoboken files (JC-…) are excluded. Some NYC trips that end in New Jersey still appear and are labelled New Jersey."
+  },
+  {
     "objectID": "path/methodology.html",
     "href": "path/methodology.html",
     "title": "PATH ridership: methodology & data",
@@ -60,7 +102,7 @@
     "href": "index.html#projects",
     "title": "Data Projects Portfolio",
     "section": "Projects",
-    "text": "Projects\n\nPATH train ridership, 2012–2026\nThe Port Authority publishes PATH ridership only as PDF reports, with no API or CSV. I built a pipeline that extracts 15 years of monthly and hourly data from 27 reports (over 2,000 pages). It validates the results against the reports’ own subtotals and two government datasets. The analysis covers how ridership collapsed in 2020, how it has recovered, and how the daily commute changed.\nOpen dashboard View presentation Methodology & data\nSkills: PDF data extraction · data validation · pandas · Plotly · Quarto · GitHub Pages"
+    "text": "Projects\n\nPATH train ridership, 2012–2026\nThe Port Authority publishes PATH ridership only as PDF reports, with no API or CSV. I built a pipeline that extracts 15 years of monthly and hourly data from 27 reports (over 2,000 pages). It validates the results against the reports’ own subtotals and two government datasets. The analysis covers how ridership collapsed in 2020, how it has recovered, and how the daily commute changed.\nOpen dashboard View presentation Methodology & data\nSkills: PDF data extraction · data validation · pandas · Plotly · Quarto · GitHub Pages\n\n\nCiti Bike trips, 2013–2026\nEvery NYC Citi Bike trip since the system launched, about 334 million trips of public data. I built a streaming DuckDB pipeline that reduces it to a few megabytes. The dashboard has a year filter and maps of where trips start and end, the morning and evening flows of bikes, the busiest routes, and neighbourhood coverage. That last view is joined to NYC Open Data boundaries and Citi Bike’s live station feed, with context from the NYC Comptroller’s 2023 service review.\nOpen dashboard Methodology & data\nSkills: DuckDB · large-data aggregation · geospatial joins · Plotly maps · Quarto · GitHub Pages"
   },
   {
     "objectID": "index.html#about-this-site",
