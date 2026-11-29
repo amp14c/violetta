@@ -7,3 +7,4 @@ ipykernel
 nbformat
 nbclient
 pyyaml
+duckdb>=1.1

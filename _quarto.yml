@@ -7,6 +7,8 @@ project:
     - path/dashboard.qmd
     - path/slides.qmd
     - path/methodology.qmd
+    - citibike/dashboard.qmd
+    - citibike/methodology.qmd
 
 website:
   title: "AP · Data Portfolio"
@@ -24,6 +26,12 @@ website:
           - href: path/slides.qmd
             text: "Presentation"
           - href: path/methodology.qmd
+            text: "Methodology & data"
+      - text: "Citi Bike"
+        menu:
+          - href: citibike/dashboard.qmd
+            text: "Dashboard"
+          - href: citibike/methodology.qmd
             text: "Methodology & data"
     right:
       - icon: github

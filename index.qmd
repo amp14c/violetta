@@ -29,6 +29,22 @@ has recovered, and how the daily commute changed.
 **Skills:** PDF data extraction · data validation · pandas · Plotly · Quarto · GitHub Pages
 :::
 
+::: {.project-card}
+### Citi Bike trips, 2013–2026
+
+Every NYC Citi Bike trip since the system launched, about 334 million
+trips of public data. I built a streaming DuckDB pipeline that reduces it to a few
+megabytes. The dashboard has a year filter and maps of where trips start and end,
+the morning and evening flows of bikes, the busiest routes, and neighbourhood coverage.
+That last view is joined to NYC Open Data boundaries and Citi Bike's live station feed,
+with context from the NYC Comptroller's 2023 service review.
+
+[Open dashboard](citibike/dashboard.qmd){.btn .btn-primary}
+[Methodology & data](citibike/methodology.qmd){.btn .btn-outline-secondary}
+
+**Skills:** DuckDB · large-data aggregation · geospatial joins · Plotly maps · Quarto · GitHub Pages
+:::
+
 ## About this site
 
 Built with **Python** (pandas, pdfplumber, Plotly) and **Quarto**, and hosted on

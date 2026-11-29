@@ -1,0 +1,58 @@
+<script>
+// Year filter for the Citi Bike dashboard (static site, no server).
+// Every year-dependent Plotly trace has trace.meta = "<year>" or "All years";
+// KPI/text blocks use <span|div class="yr" data-year="...">. Changing the select shows
+// only the matching traces/blocks. Charts with no meta'd traces are left alone.
+(function () {
+  function apply(year) {
+    document.querySelectorAll(".yr[data-year]").forEach(function (el) {
+      el.style.display = el.dataset.year === year ? "" : "none";
+    });
+    var k = (window.CB_KPI || {})[year] || {};
+    document.querySelectorAll("[data-kpi]").forEach(function (el) {
+      if (k[el.dataset.kpi] !== undefined) el.textContent = k[el.dataset.kpi];
+    });
+    if (!window.Plotly) return;
+    document.querySelectorAll(".js-plotly-plot").forEach(function (gd) {
+      if (!gd.data || !gd.data.some(function (t) { return t.meta !== undefined; })) return;
+      // meta is "<year>" or ["<year>", "legendonly"] (layer hidden until clicked in the legend)
+      var vis = gd.data.map(function (t) {
+        if (t.meta === undefined) return t.visible;
+        var m = Array.isArray(t.meta) ? t.meta : [t.meta];
+        return m[0] === year ? (m[1] || true) : false;
+      });
+      if (gd.data.some(function (t) { return t.type === "choroplethmap"; })) {
+        // choropleths load their GeoJSON asynchronously; a full react avoids a race
+        // where restyle toggles a layer before its shapes have arrived
+        gd.data.forEach(function (t, i) { t.visible = vis[i]; });
+        window.Plotly.react(gd, gd.data, gd.layout);
+      } else {
+        window.Plotly.restyle(gd, { visible: vis });
+      }
+    });
+  }
+  function init() {
+    var sel = document.getElementById("cb-year");
+    if (!sel) return;
+    // remember the choice across visits (the URL hash is used by dashboard page tabs)
+    try {
+      var saved = localStorage.getItem("cb-year");
+      if (saved && [].some.call(sel.options, function (o) { return o.value === saved; })) sel.value = saved;
+    } catch (e) {}
+    sel.addEventListener("change", function () { try { localStorage.setItem("cb-year", sel.value); } catch (e) {} });
+    sel.addEventListener("change", function () { apply(sel.value); });
+    apply(sel.value);
+    setTimeout(resizeVisible, 400);
+  }
+  function resizeVisible() {
+    if (!window.Plotly) return;
+    document.querySelectorAll(".js-plotly-plot").forEach(function (gd) {
+      if (gd.offsetParent !== null) window.Plotly.Plots.resize(gd);
+    });
+  }
+  // Plotly figures render asynchronously; wait for load before the first apply.
+  window.addEventListener("load", function () { setTimeout(init, 200); });
+  // Redraw maps/charts when a dashboard page becomes visible (hidden plots measure 0 px).
+  document.addEventListener("shown.bs.tab", function () { setTimeout(resizeVisible, 60); });
+})();
+</script>

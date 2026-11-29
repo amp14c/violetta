@@ -1,0 +1,99 @@
+---
+title: "Citi Bike: methodology & data"
+subtitle: "Sources, pipeline, definitions and limitations"
+toc: true
+toc-depth: 2
+---
+
+```{python}
+#| echo: false
+import sys; sys.path.insert(0, ".")
+import pandas as pd
+import citibikeviz as cb
+q = cb.qa()
+k = cb.kpis()
+read, kept = q.rows_read.sum(), q.rows_kept.sum()
+```
+
+[← Back to the dashboard](dashboard.qmd)
+
+## Data sources
+
+| Source | What it gives | Used for |
+|---|---|---|
+| [Citi Bike System Data](https://citibikenyc.com/system-data) (S3 bucket `tripdata`) | One row per trip: start/end time, start/end station, coordinates, rider type, bike type | All trip charts |
+| [Citi Bike GBFS feed](https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json) | Live station list, capacity, bikes and docks available | Live status map and borough snapshot |
+| NYC Open Data: [Borough Boundaries](https://data.cityofnewyork.us/d/gthc-hcne) and [2020 NTAs](https://data.cityofnewyork.us/d/9nt8-h7nd) | Polygons for boroughs and 262 neighbourhoods | Tagging each station with its borough and neighbourhood; the neighbourhood map |
+| NYC Comptroller, [*Riding Forward*](https://comptroller.nyc.gov/reports/riding-forward-overhauling-citi-bikes-contract-for-better-more-equitable-service/) (Nov 2023) | Findings on rebalancing, outages and equity from June–July 2023 | Context callouts only (the report has no downloadable data) |
+
+## Pipeline
+
+The raw trip files are about 35 GB zipped (`{python} f"{read/1e6:,.0f}"` million rows).
+A static website can't hold that, so the pipeline turns it into small aggregate tables.
+
+1. **`scripts/citibike_01_build.py`** downloads one zip at a time. It opens nested zips
+   (2019–2023 yearly files contain monthly zips) and reads each CSV with DuckDB. It then
+   adds the trips to running aggregates and deletes the raw files. Re-running it skips
+   finished files.
+2. **Two schemas are harmonised.** Through 2019 the files use `starttime`, `usertype`
+   (*Subscriber*/*Customer*), and so on. The 2020 files as currently published and everything after use
+   `started_at`, `member_casual` and `rideable_type`. Late-2016 files use yet another spelling (`Start Time`), and 2014–2016 files use
+   US-style dates (`9/1/2014 00:00:25`). All are mapped to one set of columns.
+3. **Aggregates written to `data/processed/citibike/`** (Parquet, a few MB in total):
+   `daily` (rides by day × rider type × bike type), `hourly` (year × weekday × hour),
+   `duration` (1-minute histogram), `stations` (starts/ends per station and year, incl. 6–10 am and
+   4–8 pm), `routes` (top 250 start→end pairs per year).
+4. **`scripts/citibike_02_context.py`** tags each station with its borough and neighbourhood
+   (point-in-polygon on the NYC Open Data shapes), simplifies the neighbourhood shapes for the map,
+   and saves a snapshot of the live GBFS feed.
+5. **`citibikeviz.py`** builds every chart; `citibike/dashboard.qmd` lays them out.
+
+### How the year filter works on a static site
+GitHub Pages can't run Python, so each year-dependent chart is built once per year (plus
+*All years*). The sidebar menu shows the matching version with a few lines of JavaScript
+(`styles/citibike-year-filter.html`). Nothing is recalculated in the browser.
+
+## Definitions
+
+* **Ride:** one trip record. Trips **under 60 seconds** (false starts, re-docks) and **over 24 hours**
+  (lost/stolen bikes, data errors) are excluded, as are rows with an unreadable time or rider type.
+  `{python} f"{(1-kept/read)*100:.2f}%"` of rows were removed.
+* **Member vs casual:** *Member* = annual member (*Subscriber* before 2021). *Casual* = single ride or
+  day pass (*Customer* before 2021).
+* **E-bike share:** from `rideable_type`, which only exists from 2020. Before that every
+  ride is counted as classic, so e-bike use in 2018–2019 is undercounted.
+* **Median ride length:** taken from 1-minute bins, so it's accurate to about ±0.5 min.
+* **Station:** identified by **name**, because station IDs changed format in 2021. Coordinates are the
+  average reported position of trips at that station. A station is *active* in a year if it had at
+  least 50 trip starts.
+* **Net flow:** trip ends minus trip starts at a station in a time window. Positive means bikes
+  accumulate there.
+* **Year** is the calendar year in which the trip started.
+
+## Validation
+
+Rows read and kept per source file:
+
+```{python}
+#| echo: false
+t = q.assign(removed=lambda x: (1 - x.rows_kept / x.rows_read) * 100)
+t.columns = ["Source file", "CSV files", "Rows read", "Rows kept", "% removed"]
+t.style.format({"Rows read": "{:,}", "Rows kept": "{:,}", "% removed": "{:.2f}%"}).hide(axis="index")
+```
+
+The yearly totals can be checked against the ridership figures in Citi Bike's
+[monthly operating reports](https://citibikenyc.com/system-data/operating-reports).
+
+## Limitations
+
+* **Station names change.** A station renamed mid-history is counted as two stations, so
+  long-term station comparisons are approximate.
+* **Blank stations:** some recent trips (mostly e-bikes) have no start or end station name.
+  They count in ride totals but not in the station maps or routes.
+* **The live snapshot is one moment.** The GBFS map and borough chart show the system when
+  the site was built. They are not a reliability measure. The Comptroller's figures come from
+  two months of 15-minute samples.
+* **No demographics.** Rider age and gender were removed from the files in 2021, and this
+  dashboard doesn't use them.
+* **Jersey City / Hoboken** files (`JC-…`) are excluded. Some NYC trips that end in New Jersey still
+  appear and are labelled *New Jersey*.

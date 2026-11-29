@@ -1,0 +1,412 @@
+---
+title: "Citi Bike Dashboard"
+subtitle: "Every NYC Citi Bike trip since June 2013"
+resources:
+  - nta_simple.geojson
+format:
+  dashboard:
+    orientation: rows
+    scrolling: true
+    theme: [cosmo, ../styles/custom.scss]
+    include-after-body:
+      - ../styles/plotly-redraw.html
+      - ../styles/citibike-year-filter.html
+    nav-buttons:
+      - icon: house
+        href: ../index.html
+        aria-label: Portfolio home
+      - icon: book
+        href: methodology.html
+        aria-label: Methodology
+---
+
+```{python}
+#| include: false
+import sys, shutil; sys.path.insert(0, ".")
+from pathlib import Path
+import citibikeviz as cb
+from IPython.display import HTML
+
+# the neighbourhood map loads its shapes by URL, relative to this page
+shutil.copy(cb.DATA / "nta_simple.geojson", Path("citibike") / "nta_simple.geojson")
+k = cb.kpis()
+cov = cb.coverage()
+g = cb.gbfs_summary()
+```
+
+## {.sidebar}
+
+```{python}
+HTML(cb.year_select_html() + cb.kpi_json())
+```
+
+<p class="small text-muted mt-2">Charts marked <span class="badge text-bg-primary">year filter</span>
+follow this menu. The others always show every year.</p>
+
+**Data:** `{python} f"{k.loc[cb.ALL, 'rides']/1e6:,.0f}"` million trips,
+`{python} f"{cov['first'].min():%B %Y}"` – `{python} f"{cov['last'].max():%B %Y}"`,
+from [Citi Bike System Data](https://citibikenyc.com/system-data).
+
+`{python} f"{cov['first'].min():%Y}"` (from June) and `{python} f"{cov.index.max()}"`
+(through `{python} f"{cov['last'].max():%B}"`) are partial years.
+
+Trips under 1 minute or over 24 hours are excluded. Jersey City and Hoboken files are excluded too.
+See [Methodology](methodology.qmd).
+
+# Overview
+
+## Row {height=175px}
+
+::: {.valuebox icon="bicycle" color="primary"}
+Rides
+
+[`{python} cb.kpi("rides")`]{data-kpi="rides"}
+:::
+
+::: {.valuebox icon="calendar-day" color="light"}
+Average rides per day
+
+[`{python} cb.kpi("per_day")`]{data-kpi="per_day"}
+:::
+
+::: {.valuebox icon="stopwatch" color="light"}
+Median ride length
+
+[`{python} cb.kpi("median_min")`]{data-kpi="median_min"}
+:::
+
+::: {.valuebox icon="person-badge" color="light"}
+Rides by annual members
+
+[`{python} cb.kpi("member")`]{data-kpi="member"}
+:::
+
+::: {.valuebox icon="lightning-charge" color="light"}
+Rides on e-bikes
+
+[`{python} cb.kpi("ebike")`]{data-kpi="ebike"}
+:::
+
+::: {.valuebox icon="geo-alt" color="light"}
+Active stations
+
+[`{python} cb.kpi("stations")`]{data-kpi="stations"}
+:::
+
+## Row {height=470px}
+
+```{python}
+#| title: "Rides per year, members vs casual riders"
+cb.show(cb.fig_annual(height=420))
+```
+
+```{python}
+#| title: "Every month since 2013"
+cb.show(cb.fig_monthly_heat(height=420))
+```
+
+## Row {height=440px}
+
+```{python}
+#| title: "Daily rides <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_daily(height=390))
+```
+
+```{python}
+#| title: "Rides per month <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_month_mix(height=390))
+```
+
+# Events
+
+## Row {height=500px}
+
+```{python}
+#| title: "Hurricane Sandy, COVID-19 and the 2026 World Cup on the ridership curve"
+cb.show(cb.fig_events(height=450))
+```
+
+## Row {height=480px}
+
+```{python}
+#| title: "World Cup 2026: summer 2026 vs 2025, same weekdays"
+cb.show(cb.fig_world_cup(height=430))
+```
+
+## Row {height=330px}
+
+```{python}
+#| title: "Rides vs a year earlier"
+HTML(cb.event_table())
+```
+
+::: {.card title="What the data shows"}
+**Hurricane Sandy** came before the first trip, so it doesn't appear in the trip data.
+The storm flooded the Brooklyn Navy Yard depot where the bikes were stored, and the launch slipped to
+May 27, 2013. The shaded band at the left is that delay.
+
+**COVID-19** is marked on the long-term curve above: the spring 2020 dip, then a quick return to growth.
+
+**World Cup 2026:** no clear effect. Rides were about 5% higher than in 2025 during the tournament, but
+they were already 10% higher in the weeks before it, so that's the general trend. The MetLife matches were in
+New Jersey, outside the Citi Bike area. Match days rise and fall with the weather like any other day.
+:::
+
+# Time of day
+
+## Row {height=470px}
+
+```{python}
+#| title: "Busiest hours of the week <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_week_heat(height=420))
+```
+
+```{python}
+#| title: "A day on Citi Bike: members commute, casual riders ride in the afternoon <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_hour_profile(height=420))
+```
+
+## Row {height=120px}
+
+::: {.card}
+**Left:** each cell is that hour's share of all rides in the week. Members' weekday rides make the
+8–9 am and 5–6 pm peaks. **Right:** each line is a group's rides by hour as a % of that group's
+own daily total, so groups of different sizes can be compared. Solid lines are weekdays, dotted
+lines are weekends. Weekend rides peak in mid-afternoon for both groups.
+:::
+
+# Ride length
+
+## Row {height=175px}
+
+::: {.valuebox icon="stopwatch" color="primary"}
+Median ride length
+
+[`{python} cb.kpi("median_min")`]{data-kpi="median_min"}
+:::
+
+::: {.valuebox icon="arrow-repeat" color="light"}
+Round trips (start and end at the same station)
+
+[`{python} cb.kpi("round_trip")`]{data-kpi="round_trip"}
+:::
+
+::: {.valuebox icon="lightning-charge" color="light"}
+Rides on e-bikes
+
+[`{python} cb.kpi("ebike")`]{data-kpi="ebike"}
+:::
+
+## Row {height=460px}
+
+```{python}
+#| title: "How long rides last <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_duration_hist(height=410))
+```
+
+```{python}
+#| title: "Median ride length by year"
+cb.show(cb.fig_duration_trend(height=410))
+```
+
+## Row {height=440px}
+
+```{python}
+#| title: "E-bikes' share of rides"
+cb.show(cb.fig_bike_mix(height=390))
+```
+
+::: {.card title="Reading these charts" width="35%"}
+**Ride length** is the time from undocking to docking. Casual riders take longer rides
+than members, and more of them are round trips: leisure rides in parks and along the
+waterfront.
+
+Citi Bike added pedal-assist **e-bikes** in 2018, but the published trip files only
+record bike type from 2020 onward. Earlier e-bike trips are counted as *Classic*.
+
+Under current pricing, members get 45 minutes per ride included and single-ride users get 30 minutes.
+Very few classic-bike rides run past those limits.
+:::
+
+# Stations
+
+## Row {height=660px}
+
+```{python}
+#| title: "Where trips start and end <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_station_map(height=620))
+```
+
+```{python}
+#| title: "Morning rush, 6–10 am: where bikes pile up vs drain away <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_netflow_map(height=620, period="am"))
+```
+
+## Row {height=120px}
+
+::: {.card}
+**Left:** circle area is the number of trips that **start** at each station (aqua). Click
+**Trip ends** in the legend to overlay where trips end (violet). Over a whole day the two are
+nearly the same, so the rush-hour maps show the difference. Scroll to zoom; hover for names and counts.
+**Right:** morning arrivals minus departures.
+<span class="legend-chip" style="background:#184f95"></span>**Blue** stations gain bikes: offices in
+Midtown East, Hudson Yards and Tribeca, the Upper East Side hospitals and the Brooklyn Navy Yard.
+<span class="legend-chip" style="background:#a3241f"></span>**Red** stations lose them: homes in
+Hell's Kitchen, the Lower East Side and along the waterfront. Citi Bike trucks bikes back every day.
+The 2023 NYC Comptroller report found that this rebalancing fell 80% per bike compared with 2014–2019.
+:::
+
+## Row {height=560px}
+
+```{python}
+#| title: "Top 15 stations by trip starts <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_top_stations("starts", height=510))
+```
+
+```{python}
+#| title: "Top 15 stations by trip ends <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_top_stations("ends", height=510))
+```
+
+## Row {height=660px}
+
+```{python}
+#| title: "Evening rush, 4–8 pm: the reverse flow <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_netflow_map(height=620, period="pm"))
+```
+
+# Routes
+
+## Row {height=680px}
+
+```{python}
+#| title: "The 60 most popular routes between two different stations <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_routes_map(height=640))
+```
+
+```{python}
+#| title: "Top 15 routes, including round trips <span class='badge text-bg-primary'>year filter</span>"
+#| width: 38%
+from IPython.display import HTML
+HTML("<p class='small text-muted'>Hover the middle of a line on the map for that route's ride "
+     "count. A round trip starts and ends at the same station.</p>" + cb.routes_table(15))
+```
+
+# Neighborhoods
+
+## Row {height=175px}
+
+::: {.valuebox icon="building" color="light"}
+Stations, live feed
+
+`{python} f"{g['stations']:,}"`
+:::
+
+::: {.valuebox icon="bicycle" color="light"}
+Bikes available now
+
+`{python} f"{g['bikes']:,}"`
+:::
+
+::: {.valuebox icon="exclamation-triangle" color="light"}
+Stations empty or full now
+
+`{python} f"{g['empty_full']:.0f}%"`
+:::
+
+::: {.valuebox icon="file-earmark-text" color="light"}
+Bronx: higher odds of an unusable station*
+
+89%
+:::
+
+## Row {height=660px}
+
+```{python}
+#| title: "Trip starts by neighborhood <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_nta_map(height=620))
+```
+
+```{python}
+#| title: "Live station status when this page was built"
+cb.show(cb.fig_gbfs_map(height=620))
+```
+
+## Row {height=440px}
+
+```{python}
+#| title: "Share of trip starts by borough"
+cb.show(cb.fig_boro_share(height=390))
+```
+
+```{python}
+#| title: "Active stations by borough"
+cb.show(cb.fig_boro_stations(height=390))
+```
+
+## Row {height=440px}
+
+```{python}
+#| title: "How busy is a typical station? <span class='badge text-bg-primary'>year filter</span>"
+cb.show(cb.fig_rides_per_station(height=390))
+```
+
+```{python}
+#| title: "Empty, full or out-of-service stations by borough (live snapshot)"
+cb.show(cb.fig_gbfs_boro(height=390))
+```
+
+## Row
+
+::: {.card title="Context: the NYC Comptroller's 2023 review of Citi Bike service"}
+In [*Riding Forward*](https://comptroller.nyc.gov/reports/riding-forward-overhauling-citi-bikes-contract-for-better-more-equitable-service/)
+(November 2023), the NYC Comptroller's office sampled the same public GBFS station feed used above
+every 15 minutes in June–July 2023. Key findings:
+
+* **Rebalancing fell sharply:** about 26 moves per bike in 2022, down from 100+ per year in
+  2014–2019 (an 80% drop). The morning and evening net-flow maps show the imbalance this has to fix.
+* **Outages are uneven:** at peak hours more than 20% of stations were unusable (empty or full) in Sunset
+  Park, Kensington, University Heights, Fordham, Morrisania and Fordham Heights. The figure for
+  typical stations below 59th St was 5%.
+* **The Bronx is hit hardest:** 52% of Bronx stations had an outage longer than eight hours,
+  vs. 14% of Manhattan stations below 59th St. Bronx riders were 89% more likely to find a
+  station unusable.
+* **Broken bikes:** an average of 3,645 broken bikes were docked in June–July 2023, against a contract
+  limit of about 2,900 (10% of the fleet).
+* **Equity:** unusable stations were concentrated in neighbourhoods where Black, Latino and low-income
+  residents are over-represented.
+
+\* The 89% figure is from the Comptroller report (June–July 2023). The three "now" boxes are from the live
+GBFS snapshot taken `{python} g["when"]` (`{python} f"{g['ebikes']:,}"` of the available bikes were e-bikes).
+
+**How this dashboard relates:** the live map and borough chart above come from **one snapshot**
+taken when the site was built, so treat them as illustrative, not as a measure of reliability.
+The trip-based charts show the
+other side: outer-borough stations are newer and see fewer trips per station than Manhattan's.
+:::
+
+# Data
+
+## Row
+
+```{python}
+#| title: "Year-by-year summary"
+cb.annual_table()
+```
+
+## Row
+
+::: {.card title="Sources"}
+* **Trips:** [Citi Bike System Data](https://citibikenyc.com/system-data), monthly trip files
+  from the public [`tripdata` S3 bucket](https://s3.amazonaws.com/tripdata/index.html), NYC system only.
+  Data provided by Lyft Bikes and Scooters, LLC under the
+  [NYCBS Data Use Policy](https://citibikenyc.com/data-sharing-policy).
+* **Live station status:** Citi Bike [GBFS feed](https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json)
+  (`station_information`, `station_status`).
+* **Boroughs and neighbourhoods:** NYC Department of City Planning via NYC Open Data:
+  [Borough Boundaries](https://data.cityofnewyork.us/d/gthc-hcne) and
+  [2020 Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd).
+* **Context:** NYC Comptroller, [*Riding Forward*](https://comptroller.nyc.gov/reports/riding-forward-overhauling-citi-bikes-contract-for-better-more-equitable-service/), Nov 2023.
+
+Full pipeline, definitions and limitations: [Methodology](methodology.qmd).
+:::
